@@ -1,23 +1,51 @@
 
-name: Build and Push Docker Images
+name: CI CD - Employee Management
 
 on:
   push:
     branches:
       - main
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - '.github/workflows/docker-build.yml'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  build-and-push:
+  build-and-deploy:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Backend tests
+      - name: Install Backend Dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Run Backend Tests
+        working-directory: backend
+        run: npm test
+
+      # Frontend checks
+      - name: Install Frontend Dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run Frontend Lint
+        working-directory: frontend
+        run: npm run lint
+
+      # Docker build
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -41,9 +69,33 @@ jobs:
         with:
           context: ./frontend
           push: true
-          build-args: |
-            NEXT_PUBLIC_API_URL=http://localhost:5000
           tags: |
             princetyagi07/employee-management-frontend:latest
             princetyagi07/employee-management-frontend:${{ github.sha }}
 
+      # Update Helm image tags
+      - name: Install yq
+        run: |
+          sudo curl -fsSL https://github.com/mikefarah/yq/releases/download/v4.45.1/yq_linux_amd64 -o /usr/local/bin/yq
+          sudo chmod +x /usr/local/bin/yq
+
+      - name: Update Helm Values
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          yq -i '.backend.image.tag = strenv(IMAGE_TAG) | .frontend.image.tag = strenv(IMAGE_TAG)' helm/employee-management/values.yaml
+
+      # Commit updated Helm values
+      - name: Commit and Push Helm Changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add helm/employee-management/values.yaml
+
+          if git diff --cached --quiet; then
+            echo "No Helm changes to commit"
+          else
+            git commit -m "chore: update image tags to ${GITHUB_SHA}"
+            git push
+          fi

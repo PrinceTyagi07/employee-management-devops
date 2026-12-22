@@ -1,9 +1,9 @@
 backend:
   replicaCount: 2
   image:
-    repository: employee-management-backend
+    repository: princetyagi07/employee-management-backend
     tag: "1.2"
-    pullPolicy: Never
+    pullPolicy: IfNotPresent
   service:
     type: ClusterIP
     port: 5000
@@ -20,9 +20,9 @@ backend:
 frontend:
   replicaCount: 1
   image:
-    repository: employee-management-frontend
+    repository: princetyagi07/employee-management-frontend
     tag: "1.1"
-    pullPolicy: Never
+    pullPolicy: IfNotPresent
   service:
     type: NodePort
     port: 3001
