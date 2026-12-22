@@ -27,3 +27,8 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+# Kubernetes local-only files
+k8s/backend/secret.yaml
+k8s/storage/test-pod.yaml
+/kubectl

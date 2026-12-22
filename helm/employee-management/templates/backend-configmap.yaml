@@ -1,0 +1,6 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ems-backend-config
+data:
+  PORT: {{ .Values.backend.config.port | quote }}
