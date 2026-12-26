@@ -42,13 +42,13 @@ export default function EmployeeTable({
 
             <tbody>
               {employees.map((employee) => (
-                <tr key={employee._id} className="border-b">
+                <tr key={employee._id} className="border-b ">
                   <td className="p-4 font-medium">{employee.name}</td>
                   <td className="p-4">{employee.email}</td>
                   <td className="p-4">{employee.department}</td>
                   <td className="p-4">{employee.designation}</td>
                   <td className="p-4">₹{employee.salary}</td>
-                  <td className="p-4">{employee.status}</td>
+                  <td className="p-4 text-red-700">{employee.status}</td>
                   <td className="p-4">
                     <EmployeeActions
                       onEdit={() => onEdit(employee)}
