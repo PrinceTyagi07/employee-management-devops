@@ -2,7 +2,7 @@ backend:
   replicaCount: 2
   image:
     repository: princetyagi07/employee-management-backend
-    tag: "c5a6bbbf22d8c87c0dbdcb931cccfd93eb549f7c"
+    tag: "0251b9bce6a0b464c6f397e2649aa76ee185fa3d"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -20,7 +20,7 @@ frontend:
   replicaCount: 1
   image:
     repository: princetyagi07/employee-management-frontend
-    tag: "c5a6bbbf22d8c87c0dbdcb931cccfd93eb549f7c"
+    tag: "0251b9bce6a0b464c6f397e2649aa76ee185fa3d"
     pullPolicy: IfNotPresent
   service:
     type: NodePort
