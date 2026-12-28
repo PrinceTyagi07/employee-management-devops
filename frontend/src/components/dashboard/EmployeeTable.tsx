@@ -48,7 +48,9 @@ export default function EmployeeTable({
                   <td className="p-4">{employee.department}</td>
                   <td className="p-4">{employee.designation}</td>
                   <td className="p-4">₹{employee.salary}</td>
-                  <td className="p-4 text-red-700">{employee.status}</td>
+                  <td className={`p-4 ${employee.status === 'Active' ? 'text-green-500' : 'text-red-500'}`}>
+                    {employee.status}
+                  </td>
                   <td className="p-4">
                     <EmployeeActions
                       onEdit={() => onEdit(employee)}
