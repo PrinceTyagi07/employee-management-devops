@@ -1,13 +1,14 @@
 
 interface HeaderProps {
   onAddEmployee: () => void;
+  title: string;
 }
 
-export default function Header({ onAddEmployee }: HeaderProps) {
+export default function Header({ onAddEmployee, title }: HeaderProps) {
   return (
     <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h2 className="text-3xl font-bold">Dashboard</h2>
+        <h2 className="text-3xl font-bold">{title}</h2>
         <p className="mt-1 text-gray-500">
           Employee Management System
         </p>

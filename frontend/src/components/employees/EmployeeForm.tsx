@@ -2,27 +2,29 @@
 "use client";
 
 import { useState } from "react";
-import { EmployeeFormData } from "@/types/employee";
+import type { Employee, EmployeeFormData } from "@/types/employee";
 
 interface EmployeeFormProps {
   onSubmit: (data: EmployeeFormData) => Promise<void>;
   onCancel: () => void;
+  employee?: Employee;
 }
 
 export default function EmployeeForm({
   onSubmit,
   onCancel,
+  employee,
 }: EmployeeFormProps) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   const [form, setForm] = useState<EmployeeFormData>({
-    name: "",
-    email: "",
-    department: "",
-    designation: "",
-    salary: "",
-    status: "Active",
+    name: employee?.name ?? "",
+    email: employee?.email ?? "",
+    department: employee?.department ?? "",
+    designation: employee?.designation ?? "",
+    salary: employee ? String(employee.salary) : "",
+    status: employee?.status ?? "Active",
   });
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -49,37 +51,44 @@ export default function EmployeeForm({
 
   return (
     <form onSubmit={handleSubmit} className="mt-8 rounded-xl bg-white p-6 shadow-sm">
-      <h3 className="mb-5 text-xl font-bold">Add New Employee</h3>
+      <h3 className="mb-5 text-xl font-bold">
+        {employee ? "Edit Employee" : "Add New Employee"}
+      </h3>
 
       <div className="grid gap-4 sm:grid-cols-2">
         {fields.map((field) => (
-          <input
-            key={field.key}
-            required
-            type={field.type}
-            min={field.type === "number" ? "0" : undefined}
-            placeholder={field.label}
-            value={form[field.key]}
-            onChange={(e) =>
-              setForm({ ...form, [field.key]: e.target.value })
-            }
-            className="rounded-lg border border-gray-300 p-3 outline-none focus:border-blue-500"
-          />
+          <label key={field.key} className="grid gap-1 text-sm font-medium">
+            {field.label}
+            <input
+              required
+              type={field.type}
+              min={field.type === "number" ? "0" : undefined}
+              step={field.type === "number" ? "0.01" : undefined}
+              value={form[field.key]}
+              onChange={(e) =>
+                setForm({ ...form, [field.key]: e.target.value })
+              }
+              className="rounded-lg border border-gray-300 p-3 font-normal outline-none focus:border-blue-500"
+            />
+          </label>
         ))}
 
-        <select
-          value={form.status}
-          onChange={(e) =>
-            setForm({
-              ...form,
-              status: e.target.value as "Active" | "Inactive",
-            })
-          }
-          className="rounded-lg border border-gray-300 p-3"
-        >
-          <option value="Active">Active</option>
-          <option value="Inactive">Inactive</option>
-        </select>
+        <label className="grid gap-1 text-sm font-medium">
+          Status
+          <select
+            value={form.status}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                status: e.target.value as "Active" | "Inactive",
+              })
+            }
+            className="rounded-lg border border-gray-300 p-3 font-normal"
+          >
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </label>
       </div>
 
       {error && <p className="mt-4 text-red-600">{error}</p>}
@@ -89,7 +98,7 @@ export default function EmployeeForm({
           disabled={saving}
           className="rounded-lg bg-green-600 px-5 py-3 text-white disabled:opacity-50"
         >
-          {saving ? "Saving..." : "Save Employee"}
+          {saving ? "Saving..." : employee ? "Update Employee" : "Save Employee"}
         </button>
 
         <button
